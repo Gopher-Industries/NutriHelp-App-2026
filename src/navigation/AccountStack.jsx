@@ -1,3 +1,4 @@
+import FAQScreen from "../screens/home/FAQScreen";
 import { createStackNavigator } from "@react-navigation/stack";
 
 import AppointmentDetailScreen from "../screens/appointments/AppointmentDetailScreen";
@@ -70,6 +71,13 @@ export default function AccountStack() {
         component={PlaceholderScreen}
         options={{ title: "Health Tools" }}
       />
+      {/* FE-15: FAQ navigation */}
+      <Stack.Screen
+        name="FAQScreen"
+        component={FAQScreen}
+        options={{ title: "FAQ" }}
+      />
+
     </Stack.Navigator>
   );
 }
