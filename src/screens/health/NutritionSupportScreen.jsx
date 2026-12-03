@@ -15,14 +15,14 @@ const meals = [
     name: "Grilled chicken & greens",
     type: "Lunch",
     calories: 420,
-    image: require("../../../assets/grilled-chicken-greens.png"),
+    image: require("../../../assets/grilled-chicken-greens.jpg"),
   },
   {
     id: "oats",
     name: "Berry oat bowl",
     type: "Breakfast",
     calories: 310,
-    image: require("../../../assets/berry-oat-bowl.png"),
+    image: require("../../../assets/berry-oat-bowl.jpg"),
   },
 ];
 
@@ -34,14 +34,14 @@ const recipes = [
     name: "Lentil & veg stew",
     calories: 380,
     label: "More suitable option",
-    image: require("../../../assets/lentil-veg-stew.png"),
+    image: require("../../../assets/lentil-veg-stew.jpg"),
   },
   {
     id: "glazed-ribs",
     name: "Sticky glazed ribs",
     calories: 640,
     label: "Consider limiting",
-    image: require("../../../assets/sticky-glazed-ribs.png"),
+    image: require("../../../assets/sticky-glazed-ribs.jpg"),
   },
 ];
 
