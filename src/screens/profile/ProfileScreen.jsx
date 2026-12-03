@@ -203,6 +203,23 @@ export default function ProfileScreen({ navigation }) {
           textStyle={styles.primaryButtonText}
         />
 
+        {/* FE-16: Health Tools entry point */}
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={() => navigation.navigate("HealthToolsScreen")}
+          accessibilityRole="button"
+          accessibilityLabel="Health Tools"
+          accessibilityHint="Opens available health and nutrition tools"
+        >
+          <Ionicons
+            name="fitness-outline"
+            size={16}
+            color={colors.textMutedNavy}
+            accessible={false}
+          />
+          <Text style={styles.secondaryButtonText}>Health Tools</Text>
+        </Pressable>
+
         <Pressable
           style={styles.secondaryButton}
           onPress={() => navigation.navigate("AppointmentsScreen")}
