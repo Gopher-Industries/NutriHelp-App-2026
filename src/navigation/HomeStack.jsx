@@ -1,3 +1,4 @@
+import NutritionCalculatorScreen from "../screens/health/NutritionCalculatorScreen";
 
 import { createStackNavigator } from "@react-navigation/stack";
 
@@ -97,6 +98,11 @@ export default function HomeStack() {
         options={{ title: "Scan Barcode" }}
       />
 
+      <Stack.Screen
+        name="NutritionCalculatorScreen"
+        component={NutritionCalculatorScreen}
+        options={{ title: "Nutrition Calculator" }}
+      />
     </Stack.Navigator>
   );
 }

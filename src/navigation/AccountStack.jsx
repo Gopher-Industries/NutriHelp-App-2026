@@ -1,3 +1,6 @@
+import HealthToolsScreen from "../screens/health/HealthToolsScreen";
+import NutritionCalculatorScreen from "../screens/health/NutritionCalculatorScreen";
+import WaterIntakeScreen from "../screens/health/WaterIntakeScreen";
 import FAQScreen from "../screens/home/FAQScreen";
 import { createStackNavigator } from "@react-navigation/stack";
 
@@ -68,8 +71,18 @@ export default function AccountStack() {
       />
       <Stack.Screen
         name="HealthToolsScreen"
-        component={PlaceholderScreen}
+        component={HealthToolsScreen}
         options={{ title: "Health Tools" }}
+      />
+      <Stack.Screen
+        name="NutritionCalculatorScreen"
+        component={NutritionCalculatorScreen}
+        options={{ title: "Nutrition Calculator" }}
+      />
+      <Stack.Screen
+        name="WaterIntakeScreen"
+        component={WaterIntakeScreen}
+        options={{ headerShown: false }}
       />
       {/* FE-15: FAQ navigation */}
       <Stack.Screen
