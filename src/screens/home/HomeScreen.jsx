@@ -448,6 +448,59 @@ export default function HomeScreen({ navigation }) {
             </View>
           )}
         </View>
+
+        {/* FE-40: Diabetes Support entry card (UI-DM-01). */}
+        <View style={[styles.mealsCard, styles.diabetesCard]}>
+          <Pressable
+            style={styles.diabetesCardRow}
+            onPress={() =>
+              navigation.navigate("Type2DiabetesScreen")
+            }
+            android_ripple={{ color: "#E8EDF5" }}
+            accessibilityRole="button"
+            accessibilityLabel="Diabetes Support. Track your health, lifestyle and diabetes-related goals"
+            accessibilityHint="Opens the Diabetes Dashboard"
+          >
+            <View
+              style={styles.diabetesIconChip}
+              accessible={false}
+            >
+              <MaterialCommunityIcons
+                name="heart-pulse"
+                size={26}
+                color="#FFFFFF"
+                accessible={false}
+              />
+            </View>
+
+            <View style={styles.diabetesText}>
+              <Text
+                style={[
+                  styles.diabetesTitle,
+                  { fontSize: fs(14) },
+                ]}
+              >
+                Diabetes Support
+              </Text>
+
+              <Text
+                style={[
+                  styles.diabetesSubtitle,
+                  { fontSize: fs(10.5) },
+                ]}
+              >
+                Track your health, lifestyle and diabetes-related goals
+              </Text>
+            </View>
+
+            <Ionicons
+              name="chevron-forward"
+              size={16}
+              color="#626978"
+              accessible={false}
+            />
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -660,6 +713,58 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 8 },
     elevation: 2,
+  },
+
+  // FE-40: Diabetes Support entry card styles.
+
+  diabetesCard: {
+    marginTop: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#E8EDF5",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    overflow: "hidden",
+  },
+
+  diabetesCardRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 80,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    width: "100%",
+  },
+
+  diabetesIconChip: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#16A34A",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+    flexShrink: 0,
+  },
+
+  diabetesText: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 8,
+  },
+
+  diabetesTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#202633",
+  },
+
+  diabetesSubtitle: {
+    marginTop: 4,
+    fontSize: 10.5,
+    fontWeight: "400",
+    color: "#626978",
   },
 
   mealsCardTitle: {

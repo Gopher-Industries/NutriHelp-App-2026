@@ -80,6 +80,15 @@ export default function HomeStack() {
         component={PlaceholderScreen}
         options={{ title: "FAQ" }}
       />
+      {/* FE-40: Diabetes Support navigation. */}
+      {/* TODO: Connect the actual Diabetes Dashboard
+          once the team's implementation is available. */}
+      <Stack.Screen
+        name="Type2DiabetesScreen"
+        component={PlaceholderScreen}
+        options={{ title: "Diabetes Dashboard" }}
+      />
+
       <Stack.Screen
         name="BarcodeScannerScreen"
         component={BarcodeScannerScreen}
