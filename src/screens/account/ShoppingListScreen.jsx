@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Modal,
   Pressable,
@@ -11,9 +11,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import useAppTheme from "../../hooks/useAppTheme";
 
 const DEFAULT_CATEGORY = "Other";
+const STORAGE_KEY = "nutrihelp.shoppingList.v1";
 
 export default function ShoppingListScreen() {
   const { colors } = useAppTheme();
@@ -27,6 +29,39 @@ export default function ShoppingListScreen() {
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
+    const [isLoaded, setIsLoaded] = useState(false);
+
+  // Load saved items when the screen opens
+  useEffect(() => {
+    const loadItems = async () => {
+      try {
+        const saved = await AsyncStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            setItems(parsed);
+          }
+        }
+      } catch (error) {
+        console.warn("Could not load shopping list", error);
+      } finally {
+        setIsLoaded(true);
+      }
+    };
+
+    loadItems();
+  }, []);
+
+  // Save items whenever the list changes
+  useEffect(() => {
+    if (!isLoaded) {
+      return;
+    }
+
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(items)).catch((error) =>
+      console.warn("Could not save shopping list", error)
+    );
+  }, [items, isLoaded]);
 
   const groupedItems = useMemo(() => {
     return items.reduce((groups, item) => {
@@ -111,6 +146,20 @@ export default function ShoppingListScreen() {
     );
   };
 
+    const deleteItem = (id) => {
+    setItems((currentItems) =>
+      currentItems.filter((item) => item.id !== id)
+    );
+  };
+
+    const clearCompleted = () => {
+    setItems((currentItems) =>
+      currentItems.filter((item) => !item.completed)
+    );
+  };
+
+  const completedCount = items.filter((item) => item.completed).length;
+
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: colors.background }]}
@@ -155,6 +204,23 @@ export default function ShoppingListScreen() {
             />
           </Pressable>
         </View>
+                {completedCount > 0 && (
+          <Pressable
+            onPress={clearCompleted}
+            accessibilityRole="button"
+            accessibilityLabel={`Clear ${completedCount} completed items`}
+            style={[styles.clearButton, { borderColor: colors.border }]}
+          >
+            <Ionicons
+              name="trash-bin-outline"
+              size={18}
+              color={colors.error}
+            />
+            <Text style={[styles.clearButtonText, { color: colors.error }]}>
+              Clear completed ({completedCount})
+            </Text>
+          </Pressable>
+        )}
 
         {items.length === 0 ? (
           <View
@@ -194,7 +260,7 @@ export default function ShoppingListScreen() {
               Add an item to start building your shopping list.
             </Text>
 
-            <Pressable
+              <Pressable
               style={[
                 styles.emptyAddButton,
                 {
@@ -202,6 +268,8 @@ export default function ShoppingListScreen() {
                 },
               ]}
               onPress={openAddModal}
+              accessibilityRole="button"
+              accessibilityLabel="Add your first shopping list item"
             >
               <Text
                 style={[
@@ -279,10 +347,13 @@ export default function ShoppingListScreen() {
                     </Text>
                   </Pressable>
 
+                                  <View style={styles.itemActions}>
                   <Pressable
                     onPress={() => openEditModal(item)}
                     accessibilityRole="button"
                     accessibilityLabel={`Edit ${item.name}`}
+                    hitSlop={11}
+                    style={styles.iconButton}
                   >
                     <Ionicons
                       name="create-outline"
@@ -290,6 +361,21 @@ export default function ShoppingListScreen() {
                       color={colors.primary}
                     />
                   </Pressable>
+
+                  <Pressable
+                    onPress={() => deleteItem(item.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Delete ${item.name}`}
+                    hitSlop={11}
+                    style={styles.iconButton}
+                  >
+                    <Ionicons
+                      name="trash-outline"
+                      size={22}
+                      color={colors.error}
+                    />
+                  </Pressable>
+                </View>
                 </View>
               ))}
             </View>
@@ -328,6 +414,7 @@ export default function ShoppingListScreen() {
               value={name}
               onChangeText={setName}
               placeholder="Item name"
+              accessibilityLabel="Item name"
               placeholderTextColor={colors.textSecondary}
               style={[
                 styles.input,
@@ -343,6 +430,7 @@ export default function ShoppingListScreen() {
               value={category}
               onChangeText={setCategory}
               placeholder="Category"
+              accessibilityLabel="Category"
               placeholderTextColor={colors.textSecondary}
               style={[
                 styles.input,
@@ -363,6 +451,8 @@ export default function ShoppingListScreen() {
                   },
                 ]}
                 onPress={closeModal}
+                accessibilityRole="button"
+                accessibilityLabel="Cancel"
               >
                 <Text
                   style={[
@@ -384,6 +474,8 @@ export default function ShoppingListScreen() {
                   },
                 ]}
                 onPress={saveItem}
+                accessibilityRole="button"
+                accessibilityLabel={editingItem ? "Save changes" : "Add item"}
               >
                 <Text
                   style={[
@@ -508,6 +600,33 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginRight: 12,
+  },
+
+    clearButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    minHeight: 44,
+    marginBottom: 20,
+  },
+
+  clearButtonText: {
+    fontSize: 15,
+    fontWeight: "600",
+    marginLeft: 8,
+  },
+
+    itemActions: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  iconButton: {
+    padding: 4,
+    marginLeft: 8,
   },
 
   itemText: {
