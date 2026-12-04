@@ -1,6 +1,7 @@
 import HealthToolsScreen from "../screens/health/HealthToolsScreen";
 import NutritionCalculatorScreen from "../screens/health/NutritionCalculatorScreen";
 import WaterIntakeScreen from "../screens/health/WaterIntakeScreen";
+import FAQScreen from "../screens/home/FAQScreen";
 import { createStackNavigator } from "@react-navigation/stack";
 
 import AppointmentDetailScreen from "../screens/appointments/AppointmentDetailScreen";
@@ -83,6 +84,13 @@ export default function AccountStack() {
         component={WaterIntakeScreen}
         options={{ headerShown: false }}
       />
+      {/* FE-15: FAQ navigation */}
+      <Stack.Screen
+        name="FAQScreen"
+        component={FAQScreen}
+        options={{ title: "FAQ" }}
+      />
+
     </Stack.Navigator>
   );
 }

@@ -5,6 +5,7 @@ import DailyPlanScreen from "../screens/meal/DailyPlanScreen";
 import MealPlanDetailScreen from "../screens/meal/MealPlanDetailScreen";
 import AiMealPlanScreen from "../screens/meal/AiMealPlanScreen";
 import NutritionCalculatorScreen from "../screens/health/NutritionCalculatorScreen";
+import NutritionSupportScreen from "../screens/health/NutritionSupportScreen";
 import PlaceholderScreen from "./_PlaceholderScreen";
 
 const Stack = createStackNavigator();
@@ -40,6 +41,11 @@ export default function MealStack() {
         name="NutritionCalculatorScreen"
         component={NutritionCalculatorScreen}
         options={{ title: "Nutrition Calculator" }}
+      />
+      <Stack.Screen
+        name="NutritionSupport"
+        component={NutritionSupportScreen}
+        options={{ title: "Nutrition Support" }}
       />
       <Stack.Screen
         name="MenuScreen"

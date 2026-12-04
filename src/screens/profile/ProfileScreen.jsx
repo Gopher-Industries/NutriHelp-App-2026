@@ -243,6 +243,23 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.secondaryButtonText}>Shopping List</Text>
         </Pressable>
 
+        {/* FE-15: FAQ entry point */}
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={() => navigation.navigate("FAQScreen")}
+          accessibilityRole="button"
+          accessibilityLabel="Frequently Asked Questions"
+          accessibilityHint="Opens the FAQ screen"
+        >
+          <Ionicons
+            name="help-circle-outline"
+            size={16}
+            color={colors.textMutedNavy}
+            accessible={false}
+          />
+          <Text style={styles.secondaryButtonText}>FAQ</Text>
+        </Pressable>
+
         <Card style={styles.streakCard}>
           <View style={styles.streakBadge}>
             <Ionicons name="checkmark-circle" size={18} color={colors.white} />

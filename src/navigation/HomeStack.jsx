@@ -1,4 +1,5 @@
 import NutritionCalculatorScreen from "../screens/health/NutritionCalculatorScreen";
+
 import { createStackNavigator } from "@react-navigation/stack";
 
 import GoalDetailsScreen from "../screens/home/GoalDetailsScreen";
@@ -13,6 +14,7 @@ import RecommendedDetailsScreen from "../screens/home/RecommendedDetailsScreen";
 import BarcodeScannerScreen from "../screens/scan/BarcodeScannerScreen";
 import DailyPlanScreen from "../screens/meal/DailyPlanScreen";
 import WeeklyPlanScreen from "../screens/meal/WeeklyPlanScreen";
+import FAQScreen from "../screens/home/FAQScreen";
 import PlaceholderScreen from "./_PlaceholderScreen";
 
 const Stack = createStackNavigator();
@@ -78,9 +80,18 @@ export default function HomeStack() {
       />
       <Stack.Screen
         name="FAQScreen"
-        component={PlaceholderScreen}
+        component={FAQScreen}
         options={{ title: "FAQ" }}
       />
+      {/* FE-40: Diabetes Support navigation. */}
+      {/* TODO: Connect the actual Diabetes Dashboard
+          once the team's implementation is available. */}
+      <Stack.Screen
+        name="Type2DiabetesScreen"
+        component={PlaceholderScreen}
+        options={{ title: "Diabetes Dashboard" }}
+      />
+
       <Stack.Screen
         name="BarcodeScannerScreen"
         component={BarcodeScannerScreen}

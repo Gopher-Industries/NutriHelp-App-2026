@@ -464,13 +464,13 @@ export default function WeeklyPlanScreen({ navigation }) {
           vitamins: Number(meal?.rawRecipe?.vitamin_a ?? 0) + Number(meal?.rawRecipe?.vitamin_c ?? 0),
           ingredients: Array.isArray(meal?.ingredients)
             ? meal.ingredients.map((item) =>
-                typeof item === "string"
-                  ? { item, amount: "" }
-                  : {
-                      item: String(item?.name ?? item?.ingredient ?? "Ingredient"),
-                      amount: String(item?.quantity ?? item?.amount ?? ""),
-                    }
-              )
+              typeof item === "string"
+                ? { item, amount: "" }
+                : {
+                  item: String(item?.name ?? item?.ingredient ?? "Ingredient"),
+                  amount: String(item?.quantity ?? item?.amount ?? ""),
+                }
+            )
             : [],
         });
       } catch (error) {
@@ -624,6 +624,17 @@ export default function WeeklyPlanScreen({ navigation }) {
           </View>
           <Ionicons name="chevron-forward" size={fs(18)} color={colors.success} />
         </Pressable>
+        {__DEV__ && navigation.getState().routeNames.includes("NutritionSupport") && (
+          <Pressable
+            style={[styles.aiHeroCard, { minHeight: sh(64) }]}
+            onPress={() => navigation.navigate("NutritionSupport")}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.aiHeroTitle, { fontSize: fs(15) }]}>
+              Nutrition Support
+            </Text>
+          </Pressable>
+        )}
 
         {status === "loading" ? (
           <LoadingSpinner
