@@ -8,6 +8,9 @@ import {
   View,
 } from "react-native";
 
+import SafetyBanner from "../../components/common/SafetyBanner";
+import EducationCard from "../../components/common/EducationCard";
+
 // MOCK: Preview content from the UI-DM-06 Figma design.
 const meals = [
   {
@@ -109,6 +112,8 @@ export default function NutritionSupportScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator
       >
+        <SafetyBanner variant="safety" title="Not a diagnosis or treatment tool" message="General health-support information only. Discuss individual changes with a healthcare professional." />
+
         <Section title="Today’s Meals">
           <View style={styles.cardRow}>
             {meals.map(({ id, ...meal }) => (
@@ -118,13 +123,7 @@ export default function NutritionSupportScreen() {
         </Section>
 
         <Section title="Healthy Eating Guidance">
-          <View style={styles.panel}>
-            <Text style={styles.cardTitle}>Building a balanced plate</Text>
-            <Text style={styles.bodyText}>
-              Fill half your plate with vegetables, a quarter with protein, and a
-              quarter with wholegrain carbs.
-            </Text>
-          </View>
+          <EducationCard icon="nutrition-outline" title="Building a balanced plate" body="Fill half your plate with vegetables, a quarter with protein, and a quarter with wholegrain carbs." />
         </Section>
 
         <Section title="Nutrition Goals">

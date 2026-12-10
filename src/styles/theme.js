@@ -18,6 +18,12 @@ export const lightTheme = {
   error: "#DC2626",
   errorBackground: "#FEE2E2",
 
+  warning: "#B45309",
+  warningBackground: "#FEF3C7",
+
+  info: "#1D4ED8",
+  infoBackground: "#DBEAFE",
+
   inputBackground: "#FFFFFF",
   disabled: "#9CA3AF",
 };
@@ -41,6 +47,12 @@ export const darkTheme = {
 
   error: "#F87171",
   errorBackground: "#7F1D1D",
+
+  warning: "#FBBF24",
+  warningBackground: "#78350F",
+
+  info: "#93C5FD",
+  infoBackground: "#1E3A8A",
 
   inputBackground: "#1F2937",
   disabled: "#6B7280",
