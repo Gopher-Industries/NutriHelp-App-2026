@@ -285,9 +285,7 @@ export default function HomeScreen({ navigation }) {
           <View style={styles.logoBlock}>
             <Text style={[styles.logoText, { fontSize: fs(14) }]}>NutriHelp</Text>
           </View>
-          <View style={styles.batteryBadge}>
-            <Ionicons name="battery-charging-outline" size={fs(18)} color={colors.successBright} />
-          </View>
+          <View style={{ width: 24, height: 24 }} />
         </View>
 
         <View style={styles.heroRow}>
@@ -298,19 +296,6 @@ export default function HomeScreen({ navigation }) {
             </Text>
             <Text style={[styles.heroDate, { fontSize: fs(13) }]}>{getTodayLabel()}</Text>
           </View>
-
-          <Pressable
-            style={[
-              styles.notificationButton,
-              { width: sh(50), minHeight: sh(50), height: undefined },
-            ]}
-            onPress={() => navigation.navigate("HealthNewsScreen")}
-            accessibilityRole="button"
-            accessibilityLabel="Notifications"
-          >
-            <Ionicons name="notifications-outline" size={fs(24)} color={colors.textGray600} />
-            <View style={styles.notificationDot} />
-          </Pressable>
         </View>
 
         {loading ? (
@@ -531,7 +516,8 @@ const styles = StyleSheet.create({
   },
 
   statusSpacer: {
-    width: 40,
+    width: 24,
+    height: 24,
   },
 
   logoBlock: {
@@ -543,11 +529,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     color: colors.textPrimary,
-  },
-
-  batteryBadge: {
-    width: 40,
-    alignItems: "flex-end",
   },
 
   heroRow: {
@@ -577,30 +558,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 13,
     color: colors.c_7a7f8e,
-  },
-
-  notificationButton: {
-    borderRadius: 14,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: colors.textSlate,
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 2,
-  },
-
-  notificationDot: {
-    position: "absolute",
-    top: 8,
-    right: 10,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.dangerSoft,
   },
 
   statsRow: {
