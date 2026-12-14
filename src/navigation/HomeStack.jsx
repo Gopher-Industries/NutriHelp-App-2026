@@ -15,6 +15,7 @@ import BarcodeScannerScreen from "../screens/scan/BarcodeScannerScreen";
 import DailyPlanScreen from "../screens/meal/DailyPlanScreen";
 import WeeklyPlanScreen from "../screens/meal/WeeklyPlanScreen";
 import FAQScreen from "../screens/home/FAQScreen";
+import DiabetesMealPlanScreen from "../screens/diabetes/DiabetesMealPlanScreen";
 import PlaceholderScreen from "./_PlaceholderScreen";
 
 const Stack = createStackNavigator();
@@ -83,6 +84,7 @@ export default function HomeStack() {
         component={FAQScreen}
         options={{ title: "FAQ" }}
       />
+      <Stack.Screen name="DiabetesMealPlanScreen" component={DiabetesMealPlanScreen} options={{ title: "Your Meal Plan" }} />
       {/* FE-40: Diabetes Support navigation. */}
       {/* TODO: Connect the actual Diabetes Dashboard
           once the team's implementation is available. */}
