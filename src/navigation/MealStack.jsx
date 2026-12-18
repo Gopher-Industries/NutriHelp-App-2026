@@ -8,10 +8,14 @@ import NutritionCalculatorScreen from "../screens/health/NutritionCalculatorScre
 import NutritionSupportScreen from "../screens/health/NutritionSupportScreen";
 import PlaceholderScreen from "./_PlaceholderScreen";
 
+import { screenLayoutForGuests } from "./guestScreenLayout";
 const Stack = createStackNavigator();
 export default function MealStack() {
   return (
-    <Stack.Navigator initialRouteName="WeeklyPlanScreen">
+    <Stack.Navigator
+      initialRouteName="WeeklyPlanScreen"
+      screenLayout={screenLayoutForGuests}
+    >
       <Stack.Screen
         name="WeeklyPlanScreen"
         component={WeeklyPlanScreen}

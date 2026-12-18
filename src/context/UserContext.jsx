@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { AppState } from "react-native";
 import {
   createContext,
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -13,9 +14,19 @@ import {
 
 import { AUTH_TOKEN_KEY, REFRESH_TOKEN_KEY,   setAuthToken, setUnauthorizedHandler } from "../api/baseApi";
 import { logoutUser, refreshAccessToken } from "../api/authApi";
+import {
+  clearGuestData,
+  createGuestSession,
+  createUnauthorizedHandler,
+  isGuestModeEnabled,
+  restoreGuestSession,
+  saveGuestSession,
+} from "../utils/guestMode";
 
 const USER_STORAGE_KEY = "nutrihelp.auth.user";
 const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
+// setTimeout cannot take a delay above this (about 24.8 days).
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 const UserContext = createContext(null);
 
@@ -61,6 +72,11 @@ export function UserProvider({ children }) {
 // Keep the latest refresh token available to stable callbacks.
    const refreshTokenRef = useRef(null);
   const [loading, setLoading] = useState(true);
+  // Guest (demo) session. Local only: no token, never written to SecureStore.
+  const [guest, setGuest] = useState(null);
+  const guestRef = useRef(null);
+  const guestTimerRef = useRef(null);
+  const exitGuestRef = useRef(null);
  
   useEffect(() => {
   refreshTokenRef.current = refreshToken;
@@ -79,7 +95,61 @@ export function UserProvider({ children }) {
     }
   }, []);
 
+  const clearGuestTimer = useCallback(() => {
+    if (guestTimerRef.current) {
+      clearTimeout(guestTimerRef.current);
+      guestTimerRef.current = null;
+    }
+  }, []);
+
+  // Ends the guest session and wipes guest data. No network call, no SecureStore.
+  const exitGuest = useCallback(async () => {
+    if (!guestRef.current) return;
+    clearGuestTimer();
+    guestRef.current = null;
+    setGuest(null);
+    await clearGuestData();
+  }, [clearGuestTimer]);
+
+  useEffect(() => {
+    exitGuestRef.current = exitGuest;
+  }, [exitGuest]);
+
+  // Do not leave the guest expiry timer running if the provider unmounts.
+  useEffect(() => clearGuestTimer, [clearGuestTimer]);
+
+  const activateGuest = useCallback(
+    (session) => {
+      clearGuestTimer();
+      guestRef.current = session;
+      // A guest has no token. Make sure nothing from a previous session is sent.
+      setAuthToken(null);
+      setGuest(session);
+
+      // Auto exit at expiresAt. The expiry is fixed at creation, never extended.
+      const remaining = session.expiresAt - Date.now();
+      guestTimerRef.current = setTimeout(
+        () => exitGuestRef.current?.(),
+        Math.min(Math.max(remaining, 0), MAX_TIMER_MS)
+      );
+    },
+    [clearGuestTimer]
+  );
+
+  const enterGuest = useCallback(async () => {
+    if (!isGuestModeEnabled()) return false;
+    const session = createGuestSession();
+    await saveGuestSession(session);
+    activateGuest(session);
+    return true;
+  }, [activateGuest]);
+
   const logout = useCallback(async () => {
+    // A guest has no server session, so skip the logout request entirely.
+    if (guestRef.current) {
+      await exitGuest();
+      return;
+    }
     clearAutoLogoutTimer();
   // Temporary sessions may only have the refresh token in memory.
    const currentRefreshToken =
@@ -104,7 +174,7 @@ export function UserProvider({ children }) {
       SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
       AsyncStorage.removeItem(USER_STORAGE_KEY),
     ]);
-  }, [clearAutoLogoutTimer]);
+  }, [clearAutoLogoutTimer, exitGuest]);
 
   // Silently attempt a token refresh. Returns new expiresAt on success, null on failure.
   const attemptTokenRefresh = useCallback(async () => {
@@ -257,6 +327,9 @@ export function UserProvider({ children }) {
 
         if (!storedToken) {
           console.log("[UserContext] No stored token");
+          // Only when guest mode is on: restore a guest that has not expired.
+          const restoredGuest = await restoreGuestSession();
+          if (restoredGuest && isMounted) activateGuest(restoredGuest);
           return;
         }
         // A session restored from SecureStore is a remembered session.
@@ -300,12 +373,22 @@ export function UserProvider({ children }) {
       isMounted = false;
       clearAutoLogoutTimer();
     };
-  }, [clearAutoLogoutTimer, logout, scheduleAutoLogout, attemptTokenRefresh]);
+  }, [clearAutoLogoutTimer, logout, scheduleAutoLogout, attemptTokenRefresh, activateGuest]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextState) => {
       const previousState = appStateRef.current;
       appStateRef.current = nextState;
+
+      // Timers can be paused while backgrounded, so re-check guest expiry.
+      if (
+        nextState === "active" &&
+        guestRef.current &&
+        guestRef.current.expiresAt <= Date.now()
+      ) {
+        exitGuest();
+        return;
+      }
 
       if (nextState === "background" || nextState === "inactive") {
         backgroundAtRef.current = Date.now();
@@ -319,7 +402,8 @@ export function UserProvider({ children }) {
       ) {
         const inactiveFor = Date.now() - backgroundAtRef.current;
         backgroundAtRef.current = null;
-        if (inactiveFor >= INACTIVITY_TIMEOUT_MS) {
+        // Guests follow their own fixed 24h expiry, not the inactivity timeout.
+        if (!guestRef.current && inactiveFor >= INACTIVITY_TIMEOUT_MS) {
           logout();
         }
       }
@@ -328,31 +412,58 @@ export function UserProvider({ children }) {
     return () => {
       subscription.remove();
     };
-  }, [logout]);
+  }, [logout, exitGuest]);
 
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    // A 401 never logs a guest out: a guest has no token, so 401s are expected.
+    setUnauthorizedHandler(
+      createUnauthorizedHandler({ isGuest: () => Boolean(guestRef.current), logout })
+    );
     return () => {
       setUnauthorizedHandler(null);
     };
   }, [logout]);
 
-  const isAuthenticated = Boolean(token);
+  const isGuest = Boolean(guest);
+  const isAuthenticated = Boolean(token) || isGuest;
 
   const value = useMemo(
     () => ({
-      user,
+      user: guest ?? user,
       token,
       refreshToken,
       loading,
       isAuthenticated,
       login,
       logout,
+      isGuest,
+      guestExpiresAt: guest?.expiresAt ?? null,
+      enterGuest,
+      exitGuest,
     }),
-    [user, token, refreshToken, loading, isAuthenticated, login, logout]
+    [
+      user,
+      guest,
+      token,
+      refreshToken,
+      loading,
+      isAuthenticated,
+      isGuest,
+      login,
+      logout,
+      enterGuest,
+      exitGuest,
+    ]
   );
 
-  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
+  // Keying the subtree by guest id remounts it when a guest starts or exits, so
+  // in-memory state from one guest never leaks to the next. For registered users
+  // the key is constant, so nothing remounts.
+  return (
+    <UserContext.Provider value={value}>
+      <Fragment key={guest?.id ?? "app"}>{children}</Fragment>
+    </UserContext.Provider>
+  );
 }
 
 export function useUser() {

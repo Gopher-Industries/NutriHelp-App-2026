@@ -6,6 +6,7 @@ import CreatePostScreen from "../screens/community/CreatePostScreen";
 import LeaderboardScreen from "../screens/community/LeaderboardScreen";
 import PostDetailScreen from "../screens/community/PostDetailScreen";
 
+import { screenLayoutForGuests } from "./guestScreenLayout";
 const Stack = createStackNavigator();
 
 export default function CommunityStack() {
@@ -13,6 +14,7 @@ export default function CommunityStack() {
     <CommunityProvider>
       <Stack.Navigator
         initialRouteName="FeedScreen"
+        screenLayout={screenLayoutForGuests}
         screenOptions={{
           headerShown: false,
           cardStyle: {

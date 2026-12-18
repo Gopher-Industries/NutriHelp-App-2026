@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { useColorScheme } from "react-native";
+import { View, useColorScheme } from "react-native";
 
 import AccountStack from "./AccountStack";
 import CommunityStack from "./CommunityStack";
@@ -9,6 +9,9 @@ import HomeStack from "./HomeStack";
 import MealStack from "./MealStack";
 import RecipeStack from "./RecipeStack";
 import ScanStack from "./ScanStack";
+
+import GuestBanner from "../components/GuestBanner";
+import { useUser } from "../context/UserContext";
 
 import { colors } from "../theme";
 const Tab = createBottomTabNavigator();
@@ -28,8 +31,9 @@ const TAB_ICON_BY_ROUTE = {
 export default function MainTabs() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
+  const { isGuest } = useUser();
 
-  return (
+  const navigator = (
     <Tab.Navigator
       initialRouteName="Home"
       screenOptions={({ route }) => ({
@@ -86,8 +90,19 @@ export default function MainTabs() {
       <Tab.Screen
         name="Profile"
         component={AccountStack}
-        options={{ tabBarLabel: "Profile" }}
+        options={{ tabBarLabel: isGuest ? "Shopping List" : "Profile" }}
       />
     </Tab.Navigator>
+  );
+
+  if (!isGuest) {
+    return navigator;
+  }
+
+  return (
+    <View style={{ flex: 1 }}>
+      <GuestBanner />
+      {navigator}
+    </View>
   );
 }

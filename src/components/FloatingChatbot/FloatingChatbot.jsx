@@ -7,10 +7,11 @@ import ChatModal from "./ChatModal";
 
 import { colors } from "../../theme";
 export default function FloatingChatbot() {
-  const { isAuthenticated } = useUser();
+  const { isAuthenticated, isGuest } = useUser();
   const { open, openChatbot, closeChatbot } = useChatbot();
 
-  if (!isAuthenticated) return null;
+  // The chatbot calls the backend, so it is not offered in guest (demo) mode.
+  if (!isAuthenticated || isGuest) return null;
 
   return (
     <>

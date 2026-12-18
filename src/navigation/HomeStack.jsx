@@ -18,12 +18,16 @@ import FAQScreen from "../screens/home/FAQScreen";
 import DiabetesMealPlanScreen from "../screens/diabetes/DiabetesMealPlanScreen";
 import PlaceholderScreen from "./_PlaceholderScreen";
 
+import { screenLayoutForGuests } from "./guestScreenLayout";
 const Stack = createStackNavigator();
 export default function HomeStack() {
   const { elderlyModeEnabled } = useAccessibility();
 
   return (
-    <Stack.Navigator initialRouteName="HomeScreen">
+    <Stack.Navigator
+      initialRouteName="HomeScreen"
+      screenLayout={screenLayoutForGuests}
+    >
       <Stack.Screen
         name="HomeScreen"
         component={elderlyModeEnabled ? ElderlyHomeScreen : HomeScreen}
