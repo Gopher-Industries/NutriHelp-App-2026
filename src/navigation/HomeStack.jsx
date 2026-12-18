@@ -84,7 +84,11 @@ export default function HomeStack() {
         component={FAQScreen}
         options={{ title: "FAQ" }}
       />
-      <Stack.Screen name="DiabetesMealPlanScreen" component={DiabetesMealPlanScreen} options={{ title: "Your Meal Plan" }} />
+      <Stack.Screen
+        name="DiabetesMealPlanScreen"
+        component={DiabetesMealPlanScreen}
+        options={{ title: "Your Meal Plan" }}
+      />
       {/* FE-40: Diabetes Support navigation. */}
       {/* TODO: Connect the actual Diabetes Dashboard
           once the team's implementation is available. */}
