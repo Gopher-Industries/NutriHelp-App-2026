@@ -1,6 +1,7 @@
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,6 +18,7 @@ import useFormValidation from "../../hooks/useFormValidation";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import useAppTheme from "../../hooks/useAppTheme";
 import supabase from "../../utils/supabase";
+import { isGuestModeEnabled } from "../../utils/guestMode";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -42,7 +44,7 @@ const loginSchema = {
 
 export default function LoginScreen({ goTo = (_nextScreen, _params) => {} }) {
   const { fs, sh } = useAccessibility();
-  const { login } = useUser();
+  const { login, enterGuest } = useUser();
 
   // FE-24: Get light/dark theme colours
   const { colors } = useAppTheme();
@@ -169,6 +171,28 @@ export default function LoginScreen({ goTo = (_nextScreen, _params) => {} }) {
     } finally {
       setGoogleLoading(false);
     }
+  };
+
+  // --- Guest (demo) mode: only reachable when EXPO_PUBLIC_GUEST_MODE is "true" ---
+  const handleContinueAsGuest = () => {
+    Alert.alert(
+      "Continue as Guest",
+      "Guest mode is a demo.\n\n" +
+        "\u2022 Guest data is temporary and stays on this device.\n" +
+        "\u2022 It is deleted after 24 hours.\n" +
+        "\u2022 Do not enter any health or personal data.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "I understand, continue",
+          onPress: () => {
+            enterGuest().catch(() => {
+              setGeneralError("Could not start guest mode. Please try again.");
+            });
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -353,6 +377,35 @@ export default function LoginScreen({ goTo = (_nextScreen, _params) => {} }) {
               disabled={googleLoading}
             />
 
+            {/* GUEST DEMO MODE (flagged, off by default) */}
+
+            {isGuestModeEnabled() ? (
+              <Pressable
+                style={[
+                  styles.guestButton,
+                  {
+                    minHeight: sh(48),
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={handleContinueAsGuest}
+                disabled={loading || googleLoading}
+                accessibilityRole="button"
+                accessibilityLabel="Continue as Guest"
+                accessibilityHint="Opens a demo with temporary data. A privacy notice is shown first."
+                accessibilityState={{ disabled: loading || googleLoading }}
+              >
+                <Text
+                  style={[
+                    styles.guestButtonText,
+                    { fontSize: fs(14), color: colors.primary },
+                  ]}
+                >
+                  Continue as Guest
+                </Text>
+              </Pressable>
+            ) : null}
+
             {/* LOGIN BUTTON */}
 
             <AuthButton
@@ -473,6 +526,20 @@ const styles = StyleSheet.create({
 
   dividerText: {
     marginHorizontal: 12,
+  },
+
+  guestButton: {
+    marginTop: 10,
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  guestButtonText: {
+    fontWeight: "700",
   },
 
   footer: {

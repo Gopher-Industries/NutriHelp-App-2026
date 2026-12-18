@@ -14,11 +14,19 @@ import SettingsScreen from "../screens/profile/SettingsScreen";
 import TimerScreen from "../screens/tools/TimerScreen";
 import PlaceholderScreen from "./_PlaceholderScreen";
 import ShoppingListScreen from "../screens/account/ShoppingListScreen";
+import { useUser } from "../context/UserContext";
+import { screenLayoutForGuests } from "./guestScreenLayout";
 
 const Stack = createStackNavigator();
 export default function AccountStack() {
+  const { isGuest } = useUser();
+
   return (
-    <Stack.Navigator initialRouteName="ProfileScreen">
+    <Stack.Navigator
+      // Guests cannot open the profile, so this tab opens on the shopping list.
+      initialRouteName={isGuest ? "ShoppingListScreen" : "ProfileScreen"}
+      screenLayout={screenLayoutForGuests}
+    >
       <Stack.Screen
         name="ProfileScreen"
         component={ProfileScreen}

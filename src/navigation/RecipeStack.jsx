@@ -5,12 +5,14 @@ import RecipeDetailScreen from "../screens/recipes/RecipeDetailScreen";
 import RecipeListScreen from "../screens/recipes/RecipeListScreen";
 import SearchRecipesScreen from "../screens/recipes/SearchRecipesScreen";
 
+import { screenLayoutForGuests } from "./guestScreenLayout";
 const Stack = createStackNavigator();
 
 export default function RecipeStack() {
   return (
     <Stack.Navigator
       initialRouteName="RecipeListScreen"
+      screenLayout={screenLayoutForGuests}
       screenOptions={{
         headerShown: false,
         cardStyle: { flex: 1 },
