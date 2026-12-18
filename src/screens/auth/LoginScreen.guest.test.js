@@ -101,10 +101,12 @@ describe("LoginScreen guest button", () => {
     else process.env.EXPO_PUBLIC_GUEST_MODE = originalFlag;
   });
 
-  it("is hidden when the flag is off (default)", () => {
+  it("is shown by default, with no flag set", () => {
     delete process.env.EXPO_PUBLIC_GUEST_MODE;
-    expect(findGuestButton(render())).toHaveLength(0);
+    expect(findGuestButton(render()).length).toBeGreaterThan(0);
+  });
 
+  it("is hidden when the flag is false", () => {
     process.env.EXPO_PUBLIC_GUEST_MODE = "false";
     expect(findGuestButton(render())).toHaveLength(0);
   });

@@ -52,15 +52,13 @@ describe("guestMode", () => {
   });
 
   describe("flag", () => {
-    it("is off by default and for anything other than the string true", () => {
+    it("is on by default and off only for the string false", () => {
       delete process.env.EXPO_PUBLIC_GUEST_MODE;
-      expect(isGuestModeEnabled()).toBe(false);
-      process.env.EXPO_PUBLIC_GUEST_MODE = "false";
-      expect(isGuestModeEnabled()).toBe(false);
-      process.env.EXPO_PUBLIC_GUEST_MODE = "1";
-      expect(isGuestModeEnabled()).toBe(false);
+      expect(isGuestModeEnabled()).toBe(true);
       process.env.EXPO_PUBLIC_GUEST_MODE = "true";
       expect(isGuestModeEnabled()).toBe(true);
+      process.env.EXPO_PUBLIC_GUEST_MODE = "false";
+      expect(isGuestModeEnabled()).toBe(false);
     });
 
     it("does not restore a stored guest when the flag is off", async () => {

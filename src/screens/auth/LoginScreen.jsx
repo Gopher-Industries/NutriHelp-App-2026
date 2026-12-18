@@ -173,7 +173,7 @@ export default function LoginScreen({ goTo = (_nextScreen, _params) => {} }) {
     }
   };
 
-  // --- Guest (demo) mode: only reachable when EXPO_PUBLIC_GUEST_MODE is "true" ---
+  // --- Guest (demo) mode: on unless EXPO_PUBLIC_GUEST_MODE is "false" ---
   const handleContinueAsGuest = () => {
     Alert.alert(
       "Continue as Guest",
@@ -377,7 +377,7 @@ export default function LoginScreen({ goTo = (_nextScreen, _params) => {} }) {
               disabled={googleLoading}
             />
 
-            {/* GUEST DEMO MODE (flagged, off by default) */}
+            {/* GUEST DEMO MODE (on unless the flag is "false") */}
 
             {isGuestModeEnabled() ? (
               <Pressable
