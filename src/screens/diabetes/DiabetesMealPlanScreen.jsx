@@ -1,5 +1,11 @@
-import { useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 
@@ -37,10 +43,15 @@ const SUGGESTED_ACTION =
 function SectionHeader({ title, tag, colors }) {
   return (
     <View style={styles.sectionHeader}>
-      <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textSecondary }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.sectionTitle, { color: colors.textSecondary }]}
+      >
         {title}
       </Text>
-      {tag ? <Text style={[styles.tag, { color: colors.success }]}>{tag}</Text> : null}
+      {tag ? (
+        <Text style={[styles.tag, { color: colors.success }]}>{tag}</Text>
+      ) : null}
     </View>
   );
 }
@@ -54,16 +65,25 @@ function MealCard({ meal, colors }) {
 
   return (
     <View
-      style={[styles.mealCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[
+        styles.mealCard,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
       accessible
       accessibilityLabel={`${meal.type}: ${meal.name}, ${meal.calories} kilocalories`}
     >
       <View style={[styles.accent, { backgroundColor: colors.success }]} />
       {meal.image ? (
-        <Image source={meal.image} style={styles.mealImage} resizeMode="cover" />
+        <Image
+          source={meal.image}
+          style={styles.mealImage}
+          resizeMode="cover"
+        />
       ) : null}
       <View style={styles.mealInfo}>
-        <Text style={[styles.mealName, { color: colors.text }]}>{meal.name}</Text>
+        <Text style={[styles.mealName, { color: colors.text }]}>
+          {meal.name}
+        </Text>
         <Text style={[styles.mealType, { color: typeColor }]}>{meal.type}</Text>
         <Text style={[styles.mealCalories, { color: colors.textSecondary }]}>
           {meal.calories} kcal
@@ -76,7 +96,6 @@ function MealCard({ meal, colors }) {
 export default function DiabetesMealPlanScreen() {
   const navigation = useNavigation();
   const { colors } = useAppTheme();
-  const [actionAdded, setActionAdded] = useState(false);
 
   return (
     <ScrollView
@@ -89,7 +108,11 @@ export default function DiabetesMealPlanScreen() {
         message="General health-support info, not a diagnosis or treatment plan. Discuss individual requirements with a healthcare professional before changes."
       />
 
-      <SectionHeader title="TODAY'S GENERATED PLAN" tag="ACTIONABLE" colors={colors} />
+      <SectionHeader
+        title="TODAY'S GENERATED PLAN"
+        tag="ACTIONABLE"
+        colors={colors}
+      />
       <View style={styles.mealRow}>
         {TODAYS_MEALS.slice(0, 2).map((meal) => (
           <MealCard key={meal.id} meal={meal} colors={colors} />
@@ -99,11 +122,13 @@ export default function DiabetesMealPlanScreen() {
 
       <Pressable
         onPress={() => navigation.navigate("WeeklyPlanScreen")}
-        accessibilityRole="link"
+        accessibilityRole="button"
         accessibilityLabel="View full 7-day plan"
         style={styles.linkButton}
       >
-        <Text style={[styles.link, { color: colors.primary }]}>View full 7-day plan →</Text>
+        <Text style={[styles.link, { color: colors.primary }]}>
+          View full 7-day plan →
+        </Text>
       </Pressable>
 
       <SectionHeader title="GENERAL GUIDANCE" colors={colors} />
@@ -113,29 +138,42 @@ export default function DiabetesMealPlanScreen() {
         body="Pairing carbs with protein or fibre can help keep your energy steadier through the day."
       />
 
-      <SectionHeader title="SUGGESTED ACTION" tag="ACTIONABLE" colors={colors} />
+      <SectionHeader
+        title="SUGGESTED ACTION"
+        tag="ACTIONABLE"
+        colors={colors}
+      />
       <View
         style={[
           styles.actionCard,
           { backgroundColor: colors.surface, borderColor: colors.success },
         ]}
       >
-        <View style={[styles.actionIcon, { backgroundColor: colors.successBackground }]}>
+        <View
+          style={[
+            styles.actionIcon,
+            { backgroundColor: colors.successBackground },
+          ]}
+        >
           <Ionicons name="flash-outline" size={20} color={colors.success} />
         </View>
-        <Text style={[styles.actionLabel, { color: colors.success }]}>Suggested Action</Text>
-        <Text style={[styles.actionText, { color: colors.text }]}>{SUGGESTED_ACTION}</Text>
+        <Text style={[styles.actionLabel, { color: colors.success }]}>
+          Suggested Action
+        </Text>
+        <Text style={[styles.actionText, { color: colors.text }]}>
+          {SUGGESTED_ACTION}
+        </Text>
 
+        {/* Preview only: saving needs the meal plan API, so the button stays disabled until then. */}
         <Pressable
-          onPress={() => setActionAdded(true)}
-          disabled={actionAdded}
+          disabled
           accessibilityRole="button"
-          accessibilityState={{ disabled: actionAdded }}
-          accessibilityLabel={actionAdded ? "Added to today's plan" : "Add to today's plan"}
+          accessibilityState={{ disabled: true }}
+          accessibilityLabel="Add to today's plan, coming soon"
           style={styles.linkButton}
         >
-          <Text style={[styles.link, { color: actionAdded ? colors.success : colors.primary }]}>
-            {actionAdded ? "✓ Added to today's plan" : "Add to today's plan"}
+          <Text style={[styles.link, { color: colors.textSecondary }]}>
+            Add to today's plan (coming soon)
           </Text>
         </Pressable>
       </View>
