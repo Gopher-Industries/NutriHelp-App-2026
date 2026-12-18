@@ -1,7 +1,7 @@
 // Guest "demo" mode helpers.
 //
-// Guest mode lets stakeholders explore the UI without an account. It is a
-// build-time flag (EXPO_PUBLIC_GUEST_MODE=true) and is OFF by default.
+// Guest mode lets stakeholders explore the UI without an account. It is ON by
+// default; set EXPO_PUBLIC_GUEST_MODE=false at build time to turn it off.
 //
 // Everything here is local to the device: there is no token, no network call
 // and no shared account behind a guest session. Nothing in this file touches
@@ -57,7 +57,7 @@ const GUEST_DATA_KEY_PREFIXES = [
 ];
 
 export function isGuestModeEnabled() {
-  return process.env.EXPO_PUBLIC_GUEST_MODE === "true";
+  return process.env.EXPO_PUBLIC_GUEST_MODE !== "false";
 }
 
 export function isRouteAllowedForGuest(routeName) {
