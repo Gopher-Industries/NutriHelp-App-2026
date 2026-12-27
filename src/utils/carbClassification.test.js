@@ -110,6 +110,15 @@ describe("carbClassification (FE-12)", () => {
     });
   });
 
+  it("uses servings from the API row, not the default added by the screen", () => {
+    const result = classifyRecipeCarbs({
+      category: "Dinner",
+      servings: 1,
+      rawRecipe: { meal_type: "Dinner", carbohydrates: 100 },
+    });
+    expect(result.reason).toBe(UNCLASSIFIED_REASONS.missingServings);
+  });
+
   describe("unclassified recipes", () => {
     it.each(["Breakfast", "Snack", "Dessert", "", undefined])(
       "leaves %p recipes unclassified",

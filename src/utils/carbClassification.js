@@ -117,11 +117,12 @@ export function getCarbsPerServing(recipe) {
     return { carbsPerServing: null, reason: UNCLASSIFIED_REASONS.missingCarbs };
   }
 
+  // Screens fill in servings = 1 when the API has none, so use the API row when there is one.
+  const hasRaw = Object.keys(raw).length > 0;
   const servings = toServings(
-    recipe?.servings ??
-      recipe?.total_servings ??
-      raw.servings ??
-      raw.total_servings,
+    hasRaw
+      ? (raw.servings ?? raw.total_servings ?? raw.serving_count)
+      : (recipe?.servings ?? recipe?.total_servings),
   );
   if (servings == null) {
     return {

@@ -25,6 +25,7 @@ import {
 } from "./RecipeListScreen";
 import { filterLowerCarb } from "../../utils/carbClassification";
 import { SAMPLE_CARB_RECIPES } from "./sampleCarbRecipes";
+import CarbTag from "../../components/common/CarbTag";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../theme";
@@ -300,6 +301,7 @@ function FeaturedRecipeCard({ recipe, onPress, fs }) {
 
   return (
     <Pressable onPress={() => onPress?.(recipe)} style={styles.featuredCard}>
+      <CarbTag recipe={recipe} fs={fs} />
       {imageUri ? (
         <Image source={{ uri: imageUri }} style={styles.featuredImage} resizeMode="cover" />
       ) : (
@@ -586,7 +588,7 @@ export default function SearchRecipesScreen({ navigation }) {
 
     let message;
     if (displayTerm.length > 0) {
-      message = `No ${sourcePhrase} found for "${displayTerm}"${cuisinePhrase}.`;
+      message = `No ${lowerCarbOnly ? "lower carb " : ""}${sourcePhrase} found for "${displayTerm}"${cuisinePhrase}.`;
     } else if (lowerCarbOnly) {
       message = `No lower carb ${sourcePhrase} found.`;
     } else if (selectedCuisine && selectedCuisine !== "All") {
