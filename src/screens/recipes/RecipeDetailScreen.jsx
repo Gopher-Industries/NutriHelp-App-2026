@@ -1024,10 +1024,10 @@ export default function RecipeDetailScreen({ navigation, route }) {
               >
                 <Text style={[styles.carbHeading, { fontSize: fs(14) }]}>Carbohydrate per serving</Text>
                 <Text style={[styles.carbLabel, { fontSize: fs(18) }]}>{carbInfo.label}</Text>
-                <Text style={[styles.carbText, { fontSize: fs(15) }]}>
+                <Text style={[styles.carbText, { fontSize: fs(15), lineHeight: fs(22) }]}>
                   About {Math.round(carbInfo.carbsPerServing)} g of carbohydrate per serving.
                 </Text>
-                <Text style={[styles.carbText, { fontSize: fs(14) }]}>
+                <Text style={[styles.carbText, { fontSize: fs(14), lineHeight: fs(21) }]}>
                   Lunch and dinner recipes are grouped as lower ({CARB_LIMITS.lowerMax} g or less), moderate (up to{" "}
                   {CARB_LIMITS.moderateMax} g) or higher (over {CARB_LIMITS.moderateMax} g), based on the NDSS
                   carbohydrate guidelines.
