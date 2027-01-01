@@ -23,6 +23,9 @@ import {
   normalizeRecipe,
   RecipeCard,
 } from "./RecipeListScreen";
+import { filterLowerCarb } from "../../utils/carbClassification";
+import { SAMPLE_CARB_RECIPES } from "./sampleCarbRecipes";
+import CarbTag from "../../components/common/CarbTag";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../theme";
@@ -76,6 +79,8 @@ const horizontalScrollProps = {
 };
 
 const SEARCH_DEBOUNCE_MS = 300;
+const LOWER_CARB_FILTER = "Lower carb";
+const CARB_FILTERS = ["All", LOWER_CARB_FILTER];
 const MAX_RECENT_SEARCHES = 5;
 const MAX_VISIBLE_RECENT_SEARCHES = 2;
 const RECENT_SEARCHES_STORAGE_KEY = "nutrihelp.recentRecipeSearches";
@@ -135,6 +140,7 @@ function mapCommunityRecipe(row) {
     sourceType: "community",
     author_name: row?.author_name ?? "",
     author_user_id: row?.author_user_id ?? row?.user_id ?? row?.author_id ?? null,
+    rawRecipe: row,
   };
 }
 
@@ -295,6 +301,7 @@ function FeaturedRecipeCard({ recipe, onPress, fs }) {
 
   return (
     <Pressable onPress={() => onPress?.(recipe)} style={styles.featuredCard}>
+      <CarbTag recipe={recipe} fs={fs} />
       {imageUri ? (
         <Image source={{ uri: imageUri }} style={styles.featuredImage} resizeMode="cover" />
       ) : (
@@ -326,6 +333,7 @@ export default function SearchRecipesScreen({ navigation }) {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedSource, setSelectedSource] = useState("library");
   const [selectedCuisine, setSelectedCuisine] = useState("All");
+  const [lowerCarbOnly, setLowerCarbOnly] = useState(false);
   const [remoteRecipes, setRemoteRecipes] = useState([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState([]);
@@ -432,14 +440,14 @@ export default function SearchRecipesScreen({ navigation }) {
         }
 
         if (active) {
-          setRemoteRecipes(list);
+          setRemoteRecipes(list.length === 0 && __DEV__ ? SAMPLE_CARB_RECIPES : list);
         }
       } catch (error) {
         if (active) {
           if (__DEV__) {
             console.warn("[SearchRecipes] failed:", error?.message ?? error);
           }
-          setRemoteRecipes([]);
+          setRemoteRecipes(__DEV__ ? SAMPLE_CARB_RECIPES : []);
         }
       } finally {
         if (active) {
@@ -486,7 +494,7 @@ export default function SearchRecipesScreen({ navigation }) {
     return ["All", ...new Set(names)];
   }, [remoteRecipes]);
 
-  const filteredRecipes = useMemo(() => {
+  const cuisineFilteredRecipes = useMemo(() => {
     return remoteRecipes.filter((item) => {
       const matchesQuery =
         debouncedQuery.length === 0 || item.title.toLowerCase().includes(debouncedQuery);
@@ -498,6 +506,11 @@ export default function SearchRecipesScreen({ navigation }) {
       return matchesQuery && matchesCuisine;
     });
   }, [remoteRecipes, selectedCuisine, debouncedQuery]);
+
+  const filteredRecipes = useMemo(
+    () => (lowerCarbOnly ? filterLowerCarb(cuisineFilteredRecipes) : cuisineFilteredRecipes),
+    [cuisineFilteredRecipes, lowerCarbOnly],
+  );
 
   const featuredRecipes = useMemo(() => filteredRecipes.slice(0, 8), [filteredRecipes]);
 
@@ -575,7 +588,9 @@ export default function SearchRecipesScreen({ navigation }) {
 
     let message;
     if (displayTerm.length > 0) {
-      message = `No ${sourcePhrase} found for "${displayTerm}"${cuisinePhrase}.`;
+      message = `No ${lowerCarbOnly ? "lower carb " : ""}${sourcePhrase} found for "${displayTerm}"${cuisinePhrase}.`;
+    } else if (lowerCarbOnly) {
+      message = `No lower carb ${sourcePhrase} found.`;
     } else if (selectedCuisine && selectedCuisine !== "All") {
       message = `No ${sourcePhrase} found for cuisine "${selectedCuisine}".`;
     } else {
@@ -585,6 +600,16 @@ export default function SearchRecipesScreen({ navigation }) {
     return (
       <View style={styles.emptyState}>
         <EmptyState message={message} style={styles.emptyStateInner} />
+        {lowerCarbOnly ? (
+          <Pressable
+            onPress={() => setLowerCarbOnly(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Clear lower carb filter"
+            style={[styles.emptyClearBtn, { minHeight: sh(44) }]}
+          >
+            <Text style={[styles.emptyClearText, { fontSize: fs(16) }]}>Clear filter</Text>
+          </Pressable>
+        ) : null}
         {displayTerm.length > 0 ? (
           <Pressable
             onPress={handleClearSearch}
@@ -663,6 +688,15 @@ export default function SearchRecipesScreen({ navigation }) {
         filters={cuisines}
         selectedFilter={selectedCuisine}
         onSelect={setSelectedCuisine}
+        fs={fs}
+        sh={sh}
+      />
+
+      <Text style={[styles.filterHeading, { fontSize: fs(14) }]}>Carbohydrates</Text>
+      <FilterChips
+        filters={CARB_FILTERS}
+        selectedFilter={lowerCarbOnly ? LOWER_CARB_FILTER : "All"}
+        onSelect={(value) => setLowerCarbOnly(value === LOWER_CARB_FILTER)}
         fs={fs}
         sh={sh}
       />

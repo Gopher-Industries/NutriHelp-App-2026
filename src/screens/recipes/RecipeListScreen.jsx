@@ -21,6 +21,7 @@ import { useAccessibility } from "../../context/AccessibilityContext";
 import { useUser } from "../../context/UserContext";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getBookmarkedRecipes } from "../../utils/recipeBookmarks";
+import CarbTag, { getCarbTag } from "../../components/common/CarbTag";
 
 import { colors } from "../../theme";
 export const COLUMN_GAP = 16;
@@ -390,6 +391,7 @@ export function RecipeCard({ recipe, onPress, cardWidth, fs, sh }) {
   const reviewCount = Number(recipe?.totalRatings) || 0;
   const shouldShowScore = avgRating > 0 || reviewCount > 0;
   const title = recipe?.title ?? "";
+  const carbTag = getCarbTag(recipe);
   const imageUri = String(recipe?.imageUrl ?? "").trim();
   const titleLineHeight = fs ? fs(RECIPE_CARD_TITLE_LINE_HEIGHT) : RECIPE_CARD_TITLE_LINE_HEIGHT;
   const titleBlockMinH = titleLineHeight * RECIPE_CARD_TITLE_MAX_LINES;
@@ -414,7 +416,7 @@ export function RecipeCard({ recipe, onPress, cardWidth, fs, sh }) {
       onPress={() => onPress?.(recipe)}
       onLongPress={showFullTitle}
       accessibilityRole="button"
-      accessibilityLabel={title || "Recipe"}
+      accessibilityLabel={[title || "Recipe", carbTag?.accessibilityText].filter(Boolean).join(". ")}
       accessibilityHint="Opens recipe. Long press to show the full name."
       delayLongPress={350}
       style={[
@@ -430,6 +432,7 @@ export function RecipeCard({ recipe, onPress, cardWidth, fs, sh }) {
       ]}
     >
       <View style={styles.cardClip}>
+      <CarbTag recipe={recipe} fs={fs} />
       {imageUri ? (
         <Image
           source={{ uri: imageUri }}

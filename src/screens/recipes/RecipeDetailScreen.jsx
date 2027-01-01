@@ -28,6 +28,9 @@ import {
   isRecipeBookmarked,
   removeRecipeBookmark,
 } from "../../utils/recipeBookmarks";
+import SafetyBanner from "../../components/common/SafetyBanner";
+import { getCarbTag } from "../../components/common/CarbTag";
+import { CARB_LIMITS } from "../../utils/carbClassification";
 
 import { colors } from "../../theme";
 const C = {
@@ -333,6 +336,7 @@ export default function RecipeDetailScreen({ navigation, route }) {
 
   const recipeId = route?.params?.recipeId;
   const routeRecipe = route?.params?.recipe;
+  const carbInfo = useMemo(() => getCarbTag(routeRecipe), [routeRecipe]);
 
   const scrollRef = useRef(null);
   const scrollYRef = useRef(0);
@@ -1011,6 +1015,31 @@ export default function RecipeDetailScreen({ navigation, route }) {
         </View>
 
         <View style={styles.sectionPad}>
+          {carbInfo ? (
+            <>
+              <View
+                style={styles.carbCard}
+                accessible
+                accessibilityLabel={`Carbohydrate per serving. ${carbInfo.accessibilityText}. Lunch and dinner recipes are grouped as lower, ${CARB_LIMITS.lowerMax} grams or less, moderate, up to ${CARB_LIMITS.moderateMax} grams, or higher, over ${CARB_LIMITS.moderateMax} grams, based on the NDSS carbohydrate guidelines.`}
+              >
+                <Text style={[styles.carbHeading, { fontSize: fs(14) }]}>Carbohydrate per serving</Text>
+                <Text style={[styles.carbLabel, { fontSize: fs(18) }]}>{carbInfo.label}</Text>
+                <Text style={[styles.carbText, { fontSize: fs(15), lineHeight: fs(22) }]}>
+                  About {Math.round(carbInfo.carbsPerServing)} g of carbohydrate per serving.
+                </Text>
+                <Text style={[styles.carbText, { fontSize: fs(14), lineHeight: fs(21) }]}>
+                  Lunch and dinner recipes are grouped as lower ({CARB_LIMITS.lowerMax} g or less), moderate (up to{" "}
+                  {CARB_LIMITS.moderateMax} g) or higher (over {CARB_LIMITS.moderateMax} g), based on the NDSS
+                  carbohydrate guidelines.
+                </Text>
+              </View>
+              <SafetyBanner
+                variant="info"
+                message="This is general nutrition information, not medical advice. Discuss individual requirements with a healthcare professional."
+                style={styles.carbBanner}
+              />
+            </>
+          ) : null}
           <View style={styles.tabsOuter}>
             <View style={styles.tabBar}>
               {["ingredients", "instructions", "nutrition"].map((tab) => {
@@ -1282,6 +1311,33 @@ const styles = StyleSheet.create({
   metaLabel: { fontSize: 12, color: C.slate500 },
   metaValue: { fontSize: 16, fontWeight: "600", color: C.slate800 },
   sectionPad: { paddingHorizontal: 18, marginTop: 12 },
+  carbCard: {
+    ...SURFACE_SHADOW,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.surfaceBlueWash,
+    backgroundColor: C.white,
+    padding: 14,
+    marginBottom: 12,
+  },
+  carbHeading: {
+    fontWeight: "600",
+    color: C.slate600,
+    marginBottom: 4,
+  },
+  carbLabel: {
+    fontWeight: "700",
+    color: C.slate700,
+    marginBottom: 6,
+  },
+  carbText: {
+    color: C.slate700,
+    lineHeight: 21,
+    marginTop: 4,
+  },
+  carbBanner: {
+    marginBottom: 12,
+  },
   scaleCard: {
     ...SURFACE_SHADOW,
     borderRadius: 16,
