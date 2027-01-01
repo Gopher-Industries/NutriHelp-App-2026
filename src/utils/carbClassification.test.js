@@ -119,6 +119,21 @@ describe("carbClassification (FE-12)", () => {
     expect(result.reason).toBe(UNCLASSIFIED_REASONS.missingServings);
   });
 
+  it("uses nutrition_per_serving from the API as it is", () => {
+    const result = classifyRecipeCarbs({
+      category: "lunch",
+      servings: 4,
+      rawRecipe: {
+        meal_type: "lunch",
+        servings: 4,
+        carbohydrates: 60,
+        nutrition_per_serving: { carbohydrates: 60, sugar: 8 },
+      },
+    });
+    expect(result.carbsPerServing).toBe(60);
+    expect(result.level).toBe(CARB_LEVELS.moderate);
+  });
+
   describe("unclassified recipes", () => {
     it.each(["Breakfast", "Snack", "Dessert", "", undefined])(
       "leaves %p recipes unclassified",

@@ -100,6 +100,8 @@ export function getCarbsPerServing(recipe) {
     recipe?.carbs_per_serving,
     raw.carbsPerServing,
     raw.carbs_per_serving,
+    recipe?.nutrition_per_serving?.carbohydrates,
+    raw.nutrition_per_serving?.carbohydrates,
   );
   if (perServing != null) {
     return { carbsPerServing: perServing, reason: null };
